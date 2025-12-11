@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой плейлист</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .btn-get { background: linear-gradient(45deg, #2193b0, #6dd5ed); }
+        .btn-post { background: linear-gradient(45deg, #11998e, #38ef7d); }
+        .btn-delete { background: linear-gradient(45deg, #eb3349, #f45c43); }
+        .btn-top { background: linear-gradient(45deg, #da22ff, #9733ee); }
+        
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        input, select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .results {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .songs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .song-card {
+            background: linear-gradient(145deg, #f0f0f0, #ffffff);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .song-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .song-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .song-artist {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .song-genre {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .song-rating {
+            color: #ff9800;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .rating-stars {
+            color: gold;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .message {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 Мой Плейлист</h1>
+            <p class="subtitle">Управляй своей коллекцией любимых песен</p>
+        </header>
+        
+        <div class="controls">
+            <button class="btn btn-get" onclick="getAllSongs()">
+                <span>📋</span> Все песни
+            </button>
+            <button class="btn btn-get" onclick="getSongById()">
+                <span>🔍</span> Найти по ID
+            </button>
+            <button class="btn btn-post" onclick="showAddForm()">
+                <span>➕</span> Добавить песню
+            </button>
+            <button class="btn btn-delete" onclick="deleteSong()">
+                <span>🗑️</span> Удалить песню
+            </button>
+        </div>
+        
+        <div class="form-section" id="addForm" style="display: none;">
+            <h2>Добавить новую песню</h2>
+            <div class="form-group">
+                <input type="text" id="title" placeholder="Название песни" required>
+                <input type="text" id="artist" placeholder="Исполнитель" required>
+                <input type="text" id="genre" placeholder="Жанр">
+                <select id="rating">
+                    <option value="5">Рейтинг: 5</option>
+                    <option value="6">Рейтинг: 6</option>
+                    <option value="7">Рейтинг: 7</option>
+                    <option value="8">Рейтинг: 8</option>
+                    <option value="9">Рейтинг: 9</option>
+                    <option value="10">Рейтинг: 10</option>
+                </select>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-post" onclick="addSong()" style="width: 200px;">
+                    <span>🎵</span> Добавить песню
+                </button>
+                <button class="btn" onclick="hideAddForm()" 
+                        style="background: #ccc; color: #333; margin-left: 10px; width: 100px;">
+                    Отмена
+                </button>
+            </div>
+        </div>
+        
+        <div class="form-section" id="findForm" style="display: none;">
+            <h2>Найти песню по ID</h2>
+            <div class="form-group" style="max-width: 300px; margin: 0 auto;">
+                <input type="number" id="searchId" placeholder="Введите ID песни" min="1" required>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-get" onclick="findSong()" style="width: 200px;">
+                    <span>🔍</span> Найти
+                </button>
+            </div>
+        </div>
+        
+        <div class="form-section" id="deleteForm" style="display: none;">
+            <h2>Удалить песню</h2>
+            <div class="form-group" style="max-width: 300px; margin: 0 auto;">
+                <input type="number" id="deleteId" placeholder="Введите ID для удаления" min="1" required>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-delete" onclick="confirmDelete()" style="width: 200px;">
+                    <span>🗑️</span> Удалить
+                </button>
+            </div>
+        </div>
+        
+        <div class="results">
+            <h2 id="results-title">Ваши песни</h2>
+            <div id="results-container" class="songs-grid">
+                <!-- Сюда будут загружаться песни -->
+                <div class="message">Нажмите "Все песни" чтобы загрузить плейлист</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>API доступно по адресу: http://localhost:3000/api/songs</p>
+            <p>© 2024 Мой Плейлист | Express.js приложение</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/songs';
+        
+        // Показать/скрыть формы
+        function showAddForm() {
+            document.getElementById('addForm').style.display = 'block';
+            document.getElementById('findForm').style.display = 'none';
+            document.getElementById('deleteForm').style.display = 'none';
+        }
+        
+        function hideAddForm() {
+            document.getElementById('addForm').style.display = 'none';
+        }
+        
+        function getSongById() {
+            document.getElementById('findForm').style.display = 'block';
+            document.getElementById('addForm').style.display = 'none';
+            document.getElementById('deleteForm').style.display = 'none';
+        }
+        
+        function deleteSong() {
+            document.getElementById('deleteForm').style.display = 'block';
+            document.getElementById('addForm').style.display = 'none';
+            document.getElementById('findForm').style.display = 'none';
+        }
+        
+        // Получить все песни
+        async function getAllSongs() {
+            try {
+                document.getElementById('results-title').textContent = 'Все песни';
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                displaySongs(data.data || []);
+            } catch (error) {
+                showError('Ошибка при загрузке песен');
+            }
+        }
+        
+        // Найти песню по ID
+        async function findSong() {
+            const id = document.getElementById('searchId').value;
+            if (!id) {
+                showError('Введите ID песни');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('results-title').textContent = `Песня #${id}`;
+                    displaySongs([data.data]);
+                } else {
+                    showError(data.error || 'Песня не найдена');
+                }
+            } catch (error) {
+                showError('Ошибка при поиске песни');
+            }
+        }
+        
+        // Добавить песню
+        async function addSong() {
+            const title = document.getElementById('title').value;
+            const artist = document.getElementById('artist').value;
+            const genre = document.getElementById('genre').value;
+            const rating = document.getElementById('rating').value;
+            
+            if (!title || !artist) {
+                showError('Заполните название и исполнителя');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        title,
+                        artist,
+                        genre: genre || 'Неизвестно',
+                        rating: parseInt(rating)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('Песня успешно добавлена!');
+                    document.getElementById('title').value = '';
+                    document.getElementById('artist').value = '';
+                    document.getElementById('genre').value = '';
+                    document.getElementById('rating').value = '5';
+                    hideAddForm();
+                    getAllSongs();
+                } else {
+                    showError(data.error || 'Ошибка при добавлении');
+                }
+            } catch (error) {
+                showError('Ошибка при добавлении песни');
+            }
+        }
+        
+        // Удалить песню
+        async function confirmDelete() {
+            const id = document.getElementById('deleteId').value;
+            if (!id) {
+                showError('Введите ID песни для удаления');
+                return;
+            }
+            
+            if (!confirm(`Удалить песню с ID ${id}?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess(`Песня "${data.data.title}" удалена!`);
+                    document.getElementById('deleteId').value = '';
+                    document.getElementById('deleteForm').style.display = 'none';
+                    getAllSongs();
+                } else {
+                    showError(data.error || 'Ошибка при удалении');
+                }
+            } catch (error) {
+                showError('Ошибка при удалении песни');
+            }
+        }
+        
+        // Отобразить песни
+        function displaySongs(songs) {
+            const container = document.getElementById('results-container');
+            
+            if (!songs || songs.length === 0) {
+                container.innerHTML = '<div class="message">Песни не найдены</div>';
+                return;
+            }
+            
+            container.innerHTML = songs.map(song => `
+                <div class="song-card">
+                    <div class="rating-stars">${'★'.repeat(Math.floor(song.rating/2))}${'☆'.repeat(5 - Math.floor(song.rating/2))}</div>
+                    <div class="song-title">${song.title}</div>
+                    <div class="song-artist">${song.artist}</div>
+                    <div class="song-genre">${song.genre}</div>
+                    <div style="margin-top: 10px;">
+                        <strong>ID:</strong> ${song.id}<br>
+                        <strong>Рейтинг:</strong> <span class="song-rating">${song.rating}/10</span><br>
+                        <strong>Добавлено:</strong> ${song.addedDate}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Показать сообщение об ошибке
+        function showError(message) {
+            const container = document.getElementById('results-container');
+            container.innerHTML = `<div class="error">❌ ${message}</div>`;
+        }
+        
+        // Показать сообщение об успехе
+        function showSuccess(message) {
+            const container = document.getElementById('results-container');
+            container.innerHTML = `<div class="success">✅ ${message}</div>`;
+        }
+        
+        // При загрузке страницы показываем все песни
+        window.addEventListener('load', getAllSongs);
+    </script>
+</body>
+</html>
